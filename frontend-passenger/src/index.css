@@ -1,0 +1,624 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+@layer base {
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html,
+    body,
+    #root {
+        height: 100%;
+    }
+
+    body {
+        @apply font-sans antialiased bg-slate-50 text-slate-900;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-semibold text-slate-900;
+    }
+}
+
+/* ============================================
+   LEAFLET MAP FIX
+   ============================================ */
+.leaflet-container {
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 0;
+    background: #f1f5f9;
+}
+
+.leaflet-tile-pane {
+    z-index: 1;
+}
+
+.leaflet-tile {
+    visibility: visible !important;
+}
+
+/* Ensure map fills container properly */
+.map-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+}
+
+/* ============================================
+   COMPONENT CLASSES (Reusable with @apply)
+   ============================================ */
+@layer components {
+    /* ---------- Buttons ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 
+           px-4 py-2.5 rounded-lg font-medium text-sm
+           transition-all duration-200 ease-out
+           focus:outline-none focus:ring-2 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .btn-primary {
+        @apply btn bg-govt-blue text-white 
+           hover:bg-govt-blue/90 
+           focus:ring-govt-blue/50;
+    }
+
+    .btn-secondary {
+        @apply btn bg-white text-slate-700 border border-slate-200
+           hover:bg-slate-50 hover:border-slate-300
+           focus:ring-slate-200;
+    }
+
+    .btn-success {
+        @apply btn bg-emerald-500 text-white
+           hover:bg-emerald-600
+           focus:ring-emerald-500/50;
+    }
+
+    .btn-danger {
+        @apply btn bg-red-500 text-white
+           hover:bg-red-600
+           focus:ring-red-500/50;
+    }
+
+    .btn-ghost {
+        @apply btn bg-transparent text-slate-600
+           hover:bg-slate-100
+           focus:ring-slate-200;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    .btn-lg {
+        @apply px-6 py-3 text-base;
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+        @apply bg-white rounded-xl shadow-sm border border-slate-100
+           overflow-hidden;
+    }
+
+    .card-elevated {
+        @apply card shadow-lg shadow-slate-200/50;
+    }
+
+    .card-header {
+        @apply px-5 py-4 border-b border-slate-100;
+    }
+
+    .card-body {
+        @apply px-5 py-4;
+    }
+
+    .card-footer {
+        @apply px-5 py-4 border-t border-slate-100 bg-slate-50/50;
+    }
+
+    /* ---------- Form Inputs ---------- */
+    .input {
+        @apply w-full px-4 py-2.5 rounded-lg border border-slate-200
+           bg-white text-slate-900 text-sm
+           placeholder:text-slate-400
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-govt-blue/20 focus:border-govt-blue;
+    }
+
+    .input-error {
+        @apply input border-red-300 focus:ring-red-500/20 focus:border-red-500;
+    }
+
+    .label {
+        @apply block text-sm font-medium text-slate-700 mb-1.5;
+    }
+
+    .input-group {
+        @apply space-y-1;
+    }
+
+    .form-error {
+        @apply text-sm text-red-600 mt-1;
+    }
+
+    /* ---------- Badges ---------- */
+    .badge {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full 
+           text-xs font-medium;
+    }
+
+    .badge-success {
+        @apply badge bg-emerald-100 text-emerald-700;
+    }
+
+    .badge-warning {
+        @apply badge bg-amber-100 text-amber-700;
+    }
+
+    .badge-danger {
+        @apply badge bg-red-100 text-red-700;
+    }
+
+    .badge-info {
+        @apply badge bg-blue-100 text-blue-700;
+    }
+
+    .badge-neutral {
+        @apply badge bg-slate-100 text-slate-600;
+    }
+
+    /* ---------- Status Indicators ---------- */
+    .status-dot {
+        @apply w-2 h-2 rounded-full;
+    }
+
+    .status-dot-success {
+        @apply status-dot bg-emerald-500;
+    }
+
+    .status-dot-warning {
+        @apply status-dot bg-amber-500;
+    }
+
+    .status-dot-danger {
+        @apply status-dot bg-red-500;
+    }
+
+    .status-dot-neutral {
+        @apply status-dot bg-slate-400;
+    }
+
+    .status-dot-pulse {
+        @apply animate-pulse;
+    }
+
+    /* ---------- Glass Effect ---------- */
+    .glass {
+        @apply bg-white/80 backdrop-blur-lg border border-white/20;
+    }
+
+    .glass-dark {
+        @apply bg-slate-900/80 backdrop-blur-lg border border-slate-700/50;
+    }
+
+    /* ---------- Government Branding ---------- */
+    .govt-header {
+        @apply bg-gradient-to-r from-govt-blue to-govt-blue/90
+           text-white shadow-lg;
+    }
+
+    .govt-accent {
+        @apply bg-govt-gold text-govt-blue;
+    }
+
+    /* ---------- Bus-specific Components ---------- */
+    .bus-marker {
+        background: transparent !important;
+        border: none !important;
+    }
+
+    .bus-card {
+        @apply card hover:shadow-md hover:border-slate-200 
+           transition-all duration-200 cursor-pointer;
+    }
+
+    .bus-card-active {
+        @apply bus-card ring-2 ring-govt-blue ring-offset-2;
+    }
+
+    .occupancy-bar {
+        @apply h-2 rounded-full bg-slate-200 overflow-hidden;
+    }
+
+    .occupancy-bar-fill {
+        @apply h-full rounded-full transition-all duration-300;
+    }
+
+    /* ---------- Sidebar / Panel ---------- */
+    .sidebar {
+        @apply bg-white border-r border-slate-200 
+           flex flex-col h-full;
+    }
+
+    .sidebar-header {
+        @apply px-4 py-5 border-b border-slate-100;
+    }
+
+    .sidebar-content {
+        @apply flex-1 overflow-y-auto custom-scrollbar;
+    }
+
+    .sidebar-footer {
+        @apply px-4 py-4 border-t border-slate-100 bg-slate-50;
+    }
+
+    /* ---------- Custom Scrollbar ---------- */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        @apply bg-slate-100 rounded;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        @apply bg-slate-300 rounded hover:bg-slate-400;
+    }
+
+    /* ---------- Leaflet Overrides ---------- */
+    .leaflet-container {
+        font-family:
+            'Inter',
+            system-ui,
+            -apple-system,
+            sans-serif !important;
+    }
+
+    .leaflet-popup-content-wrapper {
+        @apply rounded-xl shadow-xl !important;
+        padding: 0 !important;
+    }
+
+    .leaflet-popup-content {
+        margin: 0 !important;
+        min-width: 220px !important;
+    }
+
+    .leaflet-popup-tip {
+        box-shadow: none !important;
+    }
+
+    .leaflet-control-zoom {
+        @apply border-0 shadow-lg !important;
+    }
+
+    .leaflet-control-zoom a {
+        @apply bg-white text-slate-700 hover:bg-slate-50 !important;
+    }
+
+    /* ---------- Landing Page Components ---------- */
+    .input-search {
+        @apply w-full pl-12 pr-4 py-4 rounded-xl border border-slate-200
+           bg-white text-slate-900 text-base
+           placeholder:text-slate-400
+           shadow-lg shadow-slate-200/50
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500;
+    }
+
+    .stat-card {
+        @apply bg-white rounded-2xl shadow-lg shadow-slate-200/50 p-6
+           flex items-center gap-4 border border-slate-100;
+    }
+
+    .stat-card-icon {
+        @apply w-14 h-14 rounded-xl flex items-center justify-center text-2xl;
+    }
+
+    .route-card {
+        @apply bg-white rounded-xl shadow-sm border border-slate-100 p-4
+           flex items-center gap-3
+           hover:shadow-md hover:border-slate-200 
+           transition-all duration-200;
+    }
+
+    /* ---------- Container ---------- */
+    .container {
+        @apply max-w-7xl mx-auto;
+    }
+
+    /* ---------- Section Layouts ---------- */
+    .section {
+        @apply py-12 md:py-16;
+    }
+
+    .section-sm {
+        @apply py-8 md:py-12;
+    }
+
+    .section-lg {
+        @apply py-16 md:py-24;
+    }
+
+    .section-header {
+        @apply text-center max-w-2xl mx-auto mb-10 md:mb-12;
+    }
+
+    .section-title {
+        @apply text-2xl md:text-3xl font-bold text-slate-900 mb-3;
+    }
+
+    .section-subtitle {
+        @apply text-lg text-slate-600;
+    }
+
+    /* ---------- Typography ---------- */
+    .heading-hero {
+        @apply text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 tracking-tight;
+    }
+
+    .heading-lg {
+        @apply text-2xl md:text-3xl font-bold text-slate-900;
+    }
+
+    .heading-md {
+        @apply text-xl md:text-2xl font-semibold text-slate-900;
+    }
+
+    .text-lead {
+        @apply text-lg md:text-xl text-slate-600 leading-relaxed;
+    }
+
+    .text-body {
+        @apply text-base text-slate-600;
+    }
+
+    .text-small {
+        @apply text-sm text-slate-500;
+    }
+
+    .text-muted {
+        @apply text-slate-400;
+    }
+
+    .text-highlight {
+        @apply text-primary-600;
+    }
+
+    /* ---------- Links ---------- */
+    .link {
+        @apply text-primary-600 hover:text-primary-700 
+           transition-colors duration-200 cursor-pointer;
+    }
+
+    .link-underline {
+        @apply link underline underline-offset-2;
+    }
+
+    .link-arrow {
+        @apply link inline-flex items-center gap-1.5 font-medium;
+    }
+
+    .link-arrow::after {
+        content: '→';
+        @apply transition-transform duration-200;
+    }
+
+    .link-arrow:hover::after {
+        @apply translate-x-0.5;
+    }
+
+    /* ---------- Navigation ---------- */
+    .navbar {
+        @apply bg-white/80 backdrop-blur-md border-b border-slate-200 
+           sticky top-0 z-50;
+    }
+
+    .navbar-container {
+        @apply container mx-auto px-4 h-16 flex items-center justify-between;
+    }
+
+    .navbar-brand {
+        @apply flex items-center gap-3;
+    }
+
+    .navbar-logo {
+        @apply w-10 h-10 bg-govt-blue rounded-xl flex items-center justify-center;
+    }
+
+    .navbar-title {
+        @apply font-bold text-xl text-govt-blue;
+    }
+
+    /* ---------- Skeleton Loaders ---------- */
+    .skeleton {
+        @apply bg-slate-200 rounded animate-pulse;
+    }
+
+    .skeleton-text {
+        @apply skeleton h-4 w-full;
+    }
+
+    .skeleton-text-sm {
+        @apply skeleton h-3 w-3/4;
+    }
+
+    .skeleton-title {
+        @apply skeleton h-8 w-48;
+    }
+
+    .skeleton-avatar {
+        @apply skeleton w-12 h-12 rounded-full;
+    }
+
+    .skeleton-card {
+        @apply skeleton h-32 w-full rounded-xl;
+    }
+
+    /* ---------- Empty States ---------- */
+    .empty-state {
+        @apply text-center py-12;
+    }
+
+    .empty-state-icon {
+        @apply w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 
+           flex items-center justify-center text-3xl;
+    }
+
+    .empty-state-title {
+        @apply text-lg font-semibold text-slate-900 mb-2;
+    }
+
+    .empty-state-text {
+        @apply text-slate-500 max-w-sm mx-auto;
+    }
+
+    /* ---------- Search Dropdown ---------- */
+    .search-dropdown {
+        @apply absolute top-full left-0 right-0 mt-2 
+           bg-white rounded-xl shadow-lg border border-slate-200 
+           overflow-hidden z-50 animate-slide-down;
+    }
+
+    .search-item {
+        @apply flex items-center gap-3 p-4 
+           hover:bg-slate-50 transition-colors cursor-pointer;
+    }
+
+    .search-item-active {
+        @apply search-item bg-slate-50;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+        @apply bg-white border-t border-slate-200;
+    }
+
+    .footer-container {
+        @apply container mx-auto px-4 py-8;
+    }
+
+    .footer-text {
+        @apply text-center text-slate-500 text-sm;
+    }
+
+    /* ---------- Feature Cards ---------- */
+    .feature-card {
+        @apply bg-white rounded-2xl p-6 border border-slate-100
+           shadow-soft hover:shadow-elevated
+           transition-all duration-300;
+    }
+
+    .feature-icon {
+        @apply w-12 h-12 rounded-xl flex items-center justify-center 
+           text-2xl mb-4;
+    }
+
+    .feature-title {
+        @apply font-semibold text-slate-900 mb-2;
+    }
+
+    .feature-text {
+        @apply text-sm text-slate-500;
+    }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+@layer utilities {
+    .text-shadow {
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .text-shadow-lg {
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .gradient-govt {
+        @apply bg-gradient-to-br from-govt-blue via-govt-blue to-slate-800;
+    }
+
+    .gradient-gold {
+        @apply bg-gradient-to-r from-govt-gold to-amber-500;
+    }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes pulse-dot {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.15);
+    }
+}
+
+@keyframes slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-pulse-dot {
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.animate-slide-up {
+    animation: slide-up 0.4s ease-out;
+}
+
+.animate-slide-in-right {
+    animation: slide-in-right 0.3s ease-out;
+}
+
+.animate-fade-in {
+    animation: fade-in 0.3s ease-out;
+}
