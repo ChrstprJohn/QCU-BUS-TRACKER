@@ -8,3 +8,4 @@ export { MobileMenuButton } from './MobileMenuButton';
 export { RouteFilterBar } from './RouteFilterBar';
 export { UserLocationMarker } from './UserLocationMarker';
 export { LocationButton } from './LocationButton';
+export { MapStyleController } from './MapStyleController';

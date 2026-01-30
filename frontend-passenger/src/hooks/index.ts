@@ -7,3 +7,4 @@ export { useFavorites } from './useFavorites';
 export { useNotifications } from './useNotifications';
 export { useETA, formatETA, formatDistance } from './useETA';
 export { useBusSimulator, mergeWithSimulatedBuses } from './useBusSimulator';
+export { useMapZoom } from './useMapZoom';

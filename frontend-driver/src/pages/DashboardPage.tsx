@@ -82,10 +82,19 @@ export default function DashboardPage() {
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
                     try {
+                        // Get GPS speed in m/s and convert to km/h
+                        const gpsSpeedMs = position.coords.speed;
+                        const speedKmh = gpsSpeedMs ? Math.round(gpsSpeedMs * 3.6 * 10) / 10 : 0; // Convert m/s to km/h, round to 1 decimal
+
+                        // Get GPS heading/bearing (0-360 degrees, 0 = North)
+                        const heading = position.coords.heading;
+
                         await updateBusLocation(
                             bus.id,
                             position.coords.latitude,
                             position.coords.longitude,
+                            speedKmh, // Send actual GPS speed in km/h
+                            heading ?? undefined, // Send GPS heading if available
                         );
                         setLocationStatus('success');
                         setTimeout(() => setLocationStatus('idle'), 1000);

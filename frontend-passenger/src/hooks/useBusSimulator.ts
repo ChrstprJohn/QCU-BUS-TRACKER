@@ -10,7 +10,7 @@ import type { BusData, Route } from '../types';
 
 // ============================================
 // CONFIGURATION - Set to false to disable
-// ============================================
+// =========    ===================================
 const ENABLE_SIMULATOR = false;
 const UPDATE_INTERVAL = 2000; // ms between position updates
 const SPEED_VARIATION = 0.3; // Random speed variation (0-1)

@@ -88,27 +88,31 @@ export function useETA(options: UseETAOptions = {}) {
             const updatedHistory = [...history, newPosition].slice(-5);
             positionHistory.current.set(busId, updatedHistory);
 
-            // Need at least 2 positions to calculate speed
-            if (updatedHistory.length < 2) {
-                return {
-                    busId,
-                    speed: 0,
-                    heading: 0,
-                    eta: null,
-                    distance: null,
-                    isApproaching: false,
-                };
+            // Prefer database speed (from GPS) over calculated speed
+            let speed = 0;
+            let heading = 0;
+
+            if (bus.speed !== undefined && bus.speed > 0) {
+                // Use GPS speed from database (more accurate)
+                speed = bus.speed;
+            } else if (updatedHistory.length >= 2) {
+                // Fall back to calculated speed if no GPS speed available
+                const prev = updatedHistory[updatedHistory.length - 2];
+                const curr = updatedHistory[updatedHistory.length - 1];
+                const distKm = haversineDistance(prev.lat, prev.lng, curr.lat, curr.lng);
+                const timeHours = (curr.timestamp - prev.timestamp) / (1000 * 60 * 60);
+                speed = timeHours > 0 ? Math.min(distKm / timeHours, 100) : 0; // Cap at 100 km/h
             }
 
-            // Calculate speed from last two positions
-            const prev = updatedHistory[updatedHistory.length - 2];
-            const curr = updatedHistory[updatedHistory.length - 1];
-            const distKm = haversineDistance(prev.lat, prev.lng, curr.lat, curr.lng);
-            const timeHours = (curr.timestamp - prev.timestamp) / (1000 * 60 * 60);
-            const speed = timeHours > 0 ? Math.min(distKm / timeHours, 100) : 0; // Cap at 100 km/h
-
-            // Calculate heading
-            const heading = calculateBearing(prev.lat, prev.lng, curr.lat, curr.lng);
+            // Prefer database heading over calculated heading
+            if (bus.heading !== undefined) {
+                heading = bus.heading;
+            } else if (updatedHistory.length >= 2) {
+                // Fall back to calculated heading
+                const prev = updatedHistory[updatedHistory.length - 2];
+                const curr = updatedHistory[updatedHistory.length - 1];
+                heading = calculateBearing(prev.lat, prev.lng, curr.lat, curr.lng);
+            }
 
             // Calculate distance and ETA to user if we have user location
             let distance: number | null = null;
@@ -116,15 +120,16 @@ export function useETA(options: UseETAOptions = {}) {
             let isApproaching = false;
 
             if (userLat != null && userLng != null) {
-                distance = haversineDistance(curr.lat, curr.lng, userLat, userLng);
+                distance = haversineDistance(bus.lat, bus.lng, userLat, userLng);
 
                 // Calculate ETA in minutes
                 if (speed > 0) {
                     eta = Math.round((distance / speed) * 60);
                 }
 
-                // Check if bus is approaching (getting closer)
+                // Check if bus is approaching (getting closer) - only if we have position history
                 if (updatedHistory.length >= 2) {
+                    const prev = updatedHistory[updatedHistory.length - 2];
                     const prevDistance = haversineDistance(prev.lat, prev.lng, userLat, userLng);
                     isApproaching = distance < prevDistance && distance <= alertDistance;
                 }

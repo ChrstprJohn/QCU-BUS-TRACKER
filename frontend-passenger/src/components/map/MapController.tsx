@@ -72,9 +72,9 @@ export function MapController({
             map.flyTo(center, 15, { duration: 1.5 });
             hasCentered.current = true;
         }
-        // Center when selecting a different bus
+        // Center when selecting a different bus - use max zoom (18)
         else if (center && busId && busId !== previousBusId.current) {
-            map.flyTo(center, 16, { duration: 0.8 });
+            map.flyTo(center, 18, { duration: 0.8 });
             previousBusId.current = busId;
         }
     }, [center, busId, map, selectedRoute]);

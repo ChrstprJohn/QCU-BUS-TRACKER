@@ -1,5 +1,6 @@
-import { OccupancyBar, StatusDot } from '../ui';
+import { OccupancyBar } from '../ui';
 import { formatETA } from '../../hooks';
+import { Navigation, Users, Clock } from 'lucide-react';
 
 interface BusPopupProps {
     plateNo: string;
@@ -8,6 +9,9 @@ interface BusPopupProps {
     isFull: boolean;
     lastUpdate?: string;
     eta?: number | null;
+    speed?: number;
+    routeCode?: string;
+    routeColor?: string;
 }
 
 export function BusPopup({
@@ -17,88 +21,121 @@ export function BusPopup({
     isFull,
     lastUpdate,
     eta,
+    speed,
+    routeCode,
+    routeColor,
 }: BusPopupProps) {
     const lastUpdateTime = lastUpdate
         ? new Date(lastUpdate).toLocaleTimeString('en-US', {
               hour: '2-digit',
               minute: '2-digit',
-              second: '2-digit',
           })
         : null;
 
+    const occupancyPercent = Math.round((currentOccupancy / maxCapacity) * 100);
+
     return (
-        <div className='p-4 min-w-[220px]'>
-            {/* Header */}
-            <div className='flex items-center gap-3 mb-3 pb-3 border-b border-slate-100'>
-                <div className='w-10 h-10 rounded-lg bg-govt-blue/10 flex items-center justify-center'>
-                    <span className='text-xl'>🚌</span>
+        <div className='w-60 p-4'>
+            {/* Header: Route & Bus ID */}
+            <div className='flex items-center justify-between mb-3'>
+                <div className='flex items-center gap-2'>
+                    {routeCode && (
+                        <div
+                            className='px-2 py-1 rounded md:rounded-md text-xs font-bold text-white shadow-sm'
+                            style={{ backgroundColor: routeColor || '#64748b' }}
+                        >
+                            {routeCode}
+                        </div>
+                    )}
                 </div>
-                <div>
-                    <h3 className='font-bold text-slate-900 text-base'>{plateNo}</h3>
-                    <div className='flex items-center gap-1.5'>
-                        <StatusDot
-                            variant='success'
-                            pulse
-                        />
-                        <span className='text-xs text-emerald-600 font-medium'>Live</span>
-                    </div>
+                {/* Live Indicator */}
+                <div className='flex items-center gap-1.5'>
+                    <span className='relative flex h-2 w-2'>
+                        <span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75'></span>
+                        <span className='relative inline-flex rounded-full h-2 w-2 bg-emerald-500'></span>
+                    </span>
+                    <span className='text-[10px] font-medium text-emerald-600 uppercase tracking-wide'>
+                        Live
+                    </span>
                 </div>
             </div>
 
-            {/* Status Badge */}
-            <div className='mb-3'>
-                {isFull ? (
-                    <div className='flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 border border-red-100'>
-                        <span className='text-lg'>🚫</span>
-                        <div>
-                            <p className='text-sm font-semibold text-red-700'>Bus is Full</p>
-                            <p className='text-xs text-red-600'>Please wait for the next one</p>
+            {/* Hero Section: ETA */}
+            <div className='mb-4 text-center'>
+                {eta !== null && eta !== undefined ? (
+                    <div>
+                        <div
+                            className='text-3xl font-bold tracking-tight leading-none mb-1'
+                            style={{ color: routeColor || '#0f172a' }}
+                        >
+                            {formatETA(eta)}
                         </div>
+                        <p className='text-xs font-medium text-slate-400 uppercase tracking-widest'>
+                            Arrival • {plateNo}
+                        </p>
                     </div>
                 ) : (
-                    <div className='flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-100'>
-                        <span className='text-lg'>✅</span>
-                        <div>
-                            <p className='text-sm font-semibold text-emerald-700'>
-                                Seats Available
-                            </p>
-                            <p className='text-xs text-emerald-600'>
-                                {maxCapacity - currentOccupancy} seats remaining
-                            </p>
+                    <div className='py-2'>
+                        <div className='text-2xl font-bold text-slate-700 tracking-tight'>
+                            {plateNo}
                         </div>
+                        <p className='text-xs text-slate-400 mt-2'>Enable location to see ETA</p>
                     </div>
                 )}
             </div>
 
-            {/* Occupancy */}
-            <div className='mb-3'>
-                <p className='text-xs font-medium text-slate-500 mb-1.5'>Passenger Occupancy</p>
+            {/* Occupancy Status */}
+            <div className='bg-slate-50 rounded-lg p-3 border border-slate-100 mb-3'>
+                <div className='flex items-center justify-between mb-2'>
+                    <div className='flex items-center gap-1.5'>
+                        <Users className='w-3.5 h-3.5 text-slate-400' />
+                        <span className='text-xs font-semibold text-slate-600'>Occupancy</span>
+                    </div>
+                    <span
+                        className={`text-xs font-bold ${isFull ? 'text-red-600' : 'text-emerald-600'}`}
+                    >
+                        {isFull ? 'Full' : `${occupancyPercent}%`}
+                    </span>
+                </div>
                 <OccupancyBar
                     current={currentOccupancy}
                     max={maxCapacity}
-                    size='md'
+                    size='sm' // Keep it sleek
+                    showLabel={false}
                 />
+                <div className='flex justify-between mt-1'>
+                    <span className='text-[10px] text-slate-400'>
+                        {currentOccupancy}/{maxCapacity} pax
+                    </span>
+                    {!isFull && (
+                        <span className='text-[10px] font-medium text-emerald-600'>
+                            {maxCapacity - currentOccupancy} seats left
+                        </span>
+                    )}
+                </div>
             </div>
 
-            {/* ETA to your location */}
-            {eta !== null && eta !== undefined && (
-                <div className='mb-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-100'>
-                    <span className='text-lg'>⏱️</span>
-                    <div>
-                        <p className='text-sm font-semibold text-blue-700'>{formatETA(eta)}</p>
-                        <p className='text-xs text-blue-600'>to your location</p>
-                    </div>
+            {/* Footer Metrics */}
+            <div className='flex items-center justify-between pt-2 border-t border-slate-100'>
+                <div
+                    className='flex items-center gap-1.5'
+                    title='Current Speed'
+                >
+                    <Navigation className='w-3 h-3 text-slate-400' />
+                    <span className='text-xs font-medium text-slate-500'>
+                        {speed && speed > 0 ? Math.round(speed) : 0} km/h
+                    </span>
                 </div>
-            )}
-
-            {/* Last Update */}
-            {lastUpdateTime && (
-                <div className='pt-3 border-t border-slate-100'>
-                    <p className='text-xs text-slate-400 text-center'>
-                        Last updated: {lastUpdateTime}
-                    </p>
+                <div
+                    className='flex items-center gap-1.5'
+                    title='Last Updated'
+                >
+                    <Clock className='w-3 h-3 text-slate-400' />
+                    <span className='text-xs font-medium text-slate-400'>
+                        {lastUpdateTime || 'Just now'}
+                    </span>
                 </div>
-            )}
+            </div>
         </div>
     );
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Map, ChevronDown, MapPin } from 'lucide-react';
+import { cn } from '../../lib/utils';
 import type { Route } from '../../types';
 
 interface MapLegendProps {
@@ -7,6 +9,7 @@ interface MapLegendProps {
     onToggleRoutes: () => void;
     selectedRouteId?: string | null;
     onSelectRoute?: (route: Route) => void;
+    className?: string;
 }
 
 export function MapLegend({
@@ -15,26 +18,36 @@ export function MapLegend({
     onToggleRoutes,
     selectedRouteId,
     onSelectRoute,
+    className,
 }: MapLegendProps) {
-    const [isExpanded, setIsExpanded] = useState(true);
+    const [isExpanded, setIsExpanded] = useState(false);
 
     if (routes.length === 0) {
         return null;
     }
 
     return (
-        <div className='absolute top-4 right-4 z-30 bg-white rounded-xl shadow-lg overflow-hidden max-w-xs'>
+        <div
+            className={cn(
+                'absolute top-4 right-4 z-20 bg-white rounded-xl shadow-lg overflow-hidden max-w-xs',
+                className,
+            )}
+        >
             {/* Toggle Header */}
             <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 className='w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors'
             >
-                <span>🗺️ Routes ({routes.length})</span>
-                <span
-                    className={`transform transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                >
-                    ▼
-                </span>
+                <div className='flex items-center gap-2'>
+                    <Map className='w-4 h-4 text-slate-500' />
+                    <span>Routes ({routes.length})</span>
+                </div>
+                <ChevronDown
+                    className={cn(
+                        'w-4 h-4 text-slate-400 transition-transform',
+                        isExpanded && 'rotate-180',
+                    )}
+                />
             </button>
 
             {/* Route List */}
@@ -61,32 +74,36 @@ export function MapLegend({
                                 <button
                                     key={route.id}
                                     onClick={() => onSelectRoute?.(route)}
-                                    className={`
-                                        w-full px-4 py-2 flex items-center gap-2 text-sm text-left
-                                        transition-colors duration-150
-                                        ${
-                                            isSelected
-                                                ? 'bg-primary-50 border-l-4 border-primary-500'
-                                                : 'hover:bg-slate-50 border-l-4 border-transparent'
-                                        }
-                                    `}
+                                    className={cn(
+                                        'w-full px-4 py-2 flex items-center gap-2 text-sm text-left',
+                                        'transition-colors duration-150 border-l-4',
+                                        isSelected
+                                            ? 'bg-primary-50 border-primary-500'
+                                            : 'hover:bg-slate-50 border-transparent',
+                                    )}
                                 >
-                                    <span
-                                        className={`w-4 h-4 rounded-full flex-shrink-0 ring-2 ${isSelected ? 'ring-primary-400' : 'ring-white'} shadow-sm`}
+                                    <div
+                                        className='w-3 h-6 rounded-full flex-shrink-0'
                                         style={{ backgroundColor: route.color }}
                                     />
                                     <span
-                                        className={`font-medium ${isSelected ? 'text-primary-700' : 'text-slate-600'}`}
+                                        className={cn(
+                                            'font-medium',
+                                            isSelected ? 'text-primary-700' : 'text-slate-600',
+                                        )}
                                     >
                                         {route.code}
                                     </span>
                                     <span
-                                        className={`truncate ${isSelected ? 'text-primary-600' : 'text-slate-500'}`}
+                                        className={cn(
+                                            'truncate',
+                                            isSelected ? 'text-primary-600' : 'text-slate-500',
+                                        )}
                                     >
                                         {route.name}
                                     </span>
                                     {isSelected && (
-                                        <span className='ml-auto text-primary-500'>📍</span>
+                                        <MapPin className='ml-auto w-4 h-4 text-primary-500' />
                                     )}
                                 </button>
                             );

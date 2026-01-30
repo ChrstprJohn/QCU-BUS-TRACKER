@@ -4,7 +4,12 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isLoading } = useAuth();
+
+    if (isLoading) {
+        return <div className='flex items-center justify-center h-screen'>Loading...</div>;
+    }
+
     return isAuthenticated ? <>{children}</> : <Navigate to='/login' />;
 }
 

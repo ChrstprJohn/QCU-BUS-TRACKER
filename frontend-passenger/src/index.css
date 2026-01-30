@@ -35,6 +35,18 @@
 }
 
 /* ============================================
+   SCROLLBAR UTILITIES
+   ============================================ */
+.scrollbar-hide {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+}
+
+/* ============================================
    LEAFLET MAP FIX
    ============================================ */
 .leaflet-container {
@@ -42,6 +54,10 @@
     height: 100% !important;
     z-index: 0;
     background: #f1f5f9;
+}
+
+.leaflet-bottom .leaflet-control-zoom {
+    margin-bottom: 20px;
 }
 
 .leaflet-tile-pane {
@@ -311,6 +327,15 @@
 
     .leaflet-control-zoom a {
         @apply bg-white text-slate-700 hover:bg-slate-50 !important;
+    }
+
+    /* Move zoom controls to bottom-left on mobile */
+    @media (max-width: 1023px) {
+        .leaflet-top.leaflet-left {
+            top: auto !important;
+            bottom: 80px !important;
+            left: 10px !important;
+        }
     }
 
     /* ---------- Landing Page Components ---------- */

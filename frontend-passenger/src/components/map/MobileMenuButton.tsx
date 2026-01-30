@@ -1,17 +1,25 @@
+import { Menu } from 'lucide-react';
+import { cn } from '../../lib/utils';
+
 interface MobileMenuButtonProps {
-    isOpen: boolean;
     onClick: () => void;
-    label?: string;
+    className?: string;
 }
 
-export function MobileMenuButton({ isOpen, onClick, label = 'Buses' }: MobileMenuButtonProps) {
+export function MobileMenuButton({ onClick, className }: MobileMenuButtonProps) {
     return (
         <button
             onClick={onClick}
-            className='lg:hidden absolute top-4 left-4 z-30 bg-govt-blue text-white px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 hover:bg-govt-blue/90 transition-colors'
+            aria-label='Open menu'
+            className={cn(
+                'lg:hidden absolute top-4 left-4 z-20',
+                'bg-primary-600 text-white p-2.5 rounded-lg shadow-lg',
+                'flex items-center justify-center',
+                'hover:bg-primary-700 transition-colors',
+                className,
+            )}
         >
-            <span className='text-lg'>{isOpen ? '✕' : '☰'}</span>
-            <span className='text-sm font-medium'>{label}</span>
+            <Menu className='w-5 h-5' />
         </button>
     );
 }

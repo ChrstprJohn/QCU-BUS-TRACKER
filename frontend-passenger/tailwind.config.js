@@ -49,6 +49,9 @@ export default {
                     '0 10px 40px -10px rgba(0, 0, 0, 0.1), 0 2px 10px -2px rgba(0, 0, 0, 0.04)',
                 glow: '0 0 20px rgba(59, 130, 246, 0.3)',
             },
+            backgroundImage: {
+                'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+            },
             animation: {
                 'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                 'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
@@ -57,6 +60,7 @@ export default {
                 'slide-up': 'slideUp 0.4s ease-out',
                 'slide-down': 'slideDown 0.3s ease-out',
                 'scale-in': 'scaleIn 0.2s ease-out',
+                'wave': 'wave 3s ease-in-out infinite',
             },
             keyframes: {
                 fadeIn: {
@@ -82,6 +86,10 @@ export default {
                 pingSlow: {
                     '0%': { transform: 'scale(1)', opacity: '0.5' },
                     '75%, 100%': { transform: 'scale(1.5)', opacity: '0' },
+                },
+                wave: {
+                    '0%, 100%': { transform: 'translateY(0px)' },
+                    '50%': { transform: 'translateY(-8px)' },
                 },
             },
             transitionDuration: {

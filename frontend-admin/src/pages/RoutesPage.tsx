@@ -26,7 +26,7 @@ import {
     RotateCcw,
     MousePointer,
 } from 'lucide-react';
-import { Button, Card, CardHeader, CardBody, Badge } from '../components';
+import { Button, Card, Badge } from '../components';
 import {
     getRoutes as fetchRoutesFromDb,
     createRoute as createRouteInDb,
@@ -800,14 +800,17 @@ export function RoutesPage() {
     return (
         <div className='space-y-6'>
             {/* Page Header */}
-            <div className='flex items-center justify-between'>
+            <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
                 <div>
                     <h1 className='text-2xl font-bold text-gray-900'>Routes</h1>
                     <p className='text-gray-500 mt-1'>
-                        Manage bus routes and draw paths on the map
+                        Manage bus routes and draw paths on the map ({routes.length} total)
                     </p>
                 </div>
-                <Button onClick={() => handleOpenModal()}>
+                <Button
+                    onClick={() => handleOpenModal()}
+                    className='gap-2 w-full sm:w-auto'
+                >
                     <Plus className='w-4 h-4' />
                     Add Route
                 </Button>
@@ -816,11 +819,14 @@ export function RoutesPage() {
             {/* Main Content */}
             <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
                 {/* Routes List */}
-                <Card className='lg:col-span-1'>
-                    <CardHeader>
+                <Card className='lg:col-span-1 overflow-hidden'>
+                    <div className='p-4 border-b border-gray-100'>
                         <h3 className='font-semibold text-gray-900'>All Routes</h3>
-                    </CardHeader>
-                    <CardBody className='p-0 max-h-[600px] overflow-y-auto'>
+                        <p className='text-sm text-gray-500 mt-0.5'>
+                            {routes.length} routes configured
+                        </p>
+                    </div>
+                    <div className='max-h-[500px] lg:max-h-[600px] overflow-y-auto'>
                         {loading ? (
                             <div className='p-6 text-center text-gray-500'>
                                 <Loader2 className='w-6 h-6 animate-spin mx-auto mb-2' />
@@ -830,7 +836,7 @@ export function RoutesPage() {
                             <div className='p-6 text-center text-gray-500'>
                                 <RouteIcon className='w-12 h-12 mx-auto mb-3 text-gray-300' />
                                 <p>No routes yet</p>
-                                <p className='text-sm'>Click "Adds Route" to create one</p>
+                                <p className='text-sm'>Click "Add Route" to create one</p>
                             </div>
                         ) : (
                             <div className='divide-y divide-gray-100'>
@@ -839,14 +845,14 @@ export function RoutesPage() {
                                         key={route.id}
                                         className='p-4 hover:bg-gray-50 transition-colors'
                                     >
-                                        <div className='flex items-start justify-between'>
-                                            <div className='flex items-center gap-3'>
+                                        <div className='flex items-start justify-between gap-2'>
+                                            <div className='flex items-center gap-3 min-w-0'>
                                                 <div
-                                                    className='w-4 h-4 rounded-full'
+                                                    className='w-4 h-4 rounded-full flex-shrink-0'
                                                     style={{ backgroundColor: route.color }}
                                                 />
-                                                <div>
-                                                    <p className='font-medium text-gray-900'>
+                                                <div className='min-w-0'>
+                                                    <p className='font-medium text-gray-900 truncate'>
                                                         {route.name}
                                                     </p>
                                                     <p className='text-sm text-gray-500'>
@@ -854,14 +860,17 @@ export function RoutesPage() {
                                                     </p>
                                                 </div>
                                             </div>
-                                            <Badge variant={route.isActive ? 'success' : 'neutral'}>
+                                            <Badge
+                                                variant={route.isActive ? 'success' : 'neutral'}
+                                                size='sm'
+                                            >
                                                 {route.isActive ? 'Active' : 'Inactive'}
                                             </Badge>
                                         </div>
-                                        <div className='mt-3 flex items-center gap-2'>
+                                        <div className='mt-3 flex items-center gap-1 flex-wrap'>
                                             <button
                                                 onClick={() => toggleRouteVisibility(route.id)}
-                                                className='p-1.5 rounded-lg hover:bg-gray-200 transition-colors'
+                                                className='p-2 rounded-lg hover:bg-gray-200 transition-colors'
                                                 title={
                                                     visibleRoutes.has(route.id)
                                                         ? 'Hide on map'
@@ -869,28 +878,28 @@ export function RoutesPage() {
                                                 }
                                             >
                                                 {visibleRoutes.has(route.id) ? (
-                                                    <Eye className='w-4 h-4 text-gray-600' />
+                                                    <Eye className='w-4 h-4 text-blue-600' />
                                                 ) : (
                                                     <EyeOff className='w-4 h-4 text-gray-400' />
                                                 )}
                                             </button>
                                             <button
                                                 onClick={() => handleOpenModal(route)}
-                                                className='p-1.5 rounded-lg hover:bg-gray-200 transition-colors'
+                                                className='p-2 rounded-lg hover:bg-gray-200 transition-colors'
                                                 title='Edit'
                                             >
                                                 <Edit className='w-4 h-4 text-gray-600' />
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(route.id)}
-                                                className='p-1.5 rounded-lg hover:bg-red-100 transition-colors'
+                                                className='p-2 rounded-lg hover:bg-red-50 transition-colors'
                                                 title='Delete'
                                             >
                                                 <Trash2 className='w-4 h-4 text-red-500' />
                                             </button>
                                             <button
                                                 onClick={() => toggleActive(route)}
-                                                className={`ml-auto text-xs px-2 py-1 rounded ${
+                                                className={`ml-auto text-xs px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
                                                     route.isActive
                                                         ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                                         : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
@@ -903,55 +912,56 @@ export function RoutesPage() {
                                 ))}
                             </div>
                         )}
-                    </CardBody>
+                    </div>
                 </Card>
 
                 {/* Map Preview */}
-                <Card className='lg:col-span-2'>
-                    <CardHeader>
+                <Card className='lg:col-span-2 overflow-hidden'>
+                    <div className='p-4 border-b border-gray-100'>
                         <h3 className='font-semibold text-gray-900'>Route Map</h3>
-                    </CardHeader>
-                    <CardBody className='p-0 overflow-hidden'>
-                        <div className='h-[600px] w-full relative'>
-                            <MapContainer
-                                center={defaultCenter}
-                                zoom={13}
-                                style={{
-                                    height: '100%',
-                                    width: '100%',
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                }}
-                            >
-                                <MapController />
-                                <TileLayer
-                                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                                    url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                                />
-                                {routes
-                                    .filter((r) => visibleRoutes.has(r.id))
-                                    .map((route) => (
-                                        <Polyline
-                                            key={route.id}
-                                            positions={route.path}
-                                            pathOptions={{
-                                                color: route.color,
-                                                weight: 5,
-                                                opacity: 0.8,
-                                            }}
-                                        >
-                                            <Popup>
-                                                <div className='font-medium'>{route.name}</div>
-                                                <div className='text-sm text-gray-500'>
-                                                    Code: {route.code}
-                                                </div>
-                                            </Popup>
-                                        </Polyline>
-                                    ))}
-                            </MapContainer>
-                        </div>
-                    </CardBody>
+                        <p className='text-sm text-gray-500 mt-0.5'>
+                            Click eye icons to show/hide routes
+                        </p>
+                    </div>
+                    <div className='h-[400px] lg:h-[600px] w-full relative'>
+                        <MapContainer
+                            center={defaultCenter}
+                            zoom={13}
+                            style={{
+                                height: '100%',
+                                width: '100%',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                            }}
+                        >
+                            <MapController />
+                            <TileLayer
+                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                                url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+                            />
+                            {routes
+                                .filter((r) => visibleRoutes.has(r.id))
+                                .map((route) => (
+                                    <Polyline
+                                        key={route.id}
+                                        positions={route.path}
+                                        pathOptions={{
+                                            color: route.color,
+                                            weight: 5,
+                                            opacity: 0.8,
+                                        }}
+                                    >
+                                        <Popup>
+                                            <div className='font-medium'>{route.name}</div>
+                                            <div className='text-sm text-gray-500'>
+                                                Code: {route.code}
+                                            </div>
+                                        </Popup>
+                                    </Polyline>
+                                ))}
+                        </MapContainer>
+                    </div>
                 </Card>
             </div>
 

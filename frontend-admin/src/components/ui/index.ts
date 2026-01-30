@@ -4,3 +4,7 @@ export { Input, Select } from './Input';
 export { Badge, ColorBadge } from './Badge';
 export { Modal } from './Modal';
 export { StatCard } from './StatCard';
+export { Pagination } from './Pagination';
+export { EmptyState } from './EmptyState';
+export { SearchInput } from './SearchInput';
+export { Table, TableHead, TableBody, TableRow, TableHeader, TableCell } from './Table';
